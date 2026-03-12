@@ -9,6 +9,8 @@
 #import <Foundation/Foundation.h>
 #import "SDWebImageCompat.h"
 
+extern UIScreen * SDCurrentScreen(void) ;
+extern CGFloat SDCurrentScreenScale(void) ;
 /// Device information helper methods
 @interface SDDeviceHelper : NSObject
 

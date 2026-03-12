@@ -10,6 +10,34 @@
 #import <mach/mach.h>
 #import <sys/sysctl.h>
 
+
+UIScreen * SDCurrentScreen(void) {
+    // iOS 13+ 多 Scene
+    if (@available(iOS 26.0, *)) {
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if (scene.activationState == UISceneActivationStateForegroundActive &&
+                [scene isKindOfClass:[UIWindowScene class]]) {
+                UIWindowScene *ws = (UIWindowScene *)scene;
+                UIWindow *keyWin = ws.keyWindow ?: ws.windows.firstObject;
+                if (keyWin) {
+                    return keyWin.screen;
+                }
+            }
+        }
+    }
+    // 兜底：老逻辑
+    return [UIScreen mainScreen];
+}
+
+CGFloat SDCurrentScreenScale(void) {
+    if (@available(iOS 26.0, *)) {
+        return [UITraitCollection currentTraitCollection].displayScale;
+    } else {
+        return [UIScreen mainScreen].scale;
+    }
+}
+
+
 @implementation SDDeviceHelper
 
 + (NSUInteger)totalMemory {
@@ -36,7 +64,7 @@
 #elif SD_WATCH
     CGFloat screenScale = [WKInterfaceDevice currentDevice].screenScale;
 #elif SD_UIKIT
-    CGFloat screenScale = [UIScreen mainScreen].scale;
+    CGFloat screenScale = SDCurrentScreenScale();
 #elif SD_MAC
     NSScreen *mainScreen = nil;
     if (@available(macOS 10.12, *)) {
@@ -59,7 +87,7 @@
 #elif SD_UIKIT
     CGFloat EDR = 1.0;
     if (@available(iOS 16.0, tvOS 16.0, *)) {
-        UIScreen *mainScreen = [UIScreen mainScreen];
+        UIScreen *mainScreen = SDCurrentScreen();
         EDR = mainScreen.currentEDRHeadroom;
     }
 #elif SD_MAC
@@ -82,7 +110,7 @@
 #elif SD_UIKIT
     CGFloat maxEDR = 1.0;
     if (@available(iOS 16.0, tvOS 16.0, *)) {
-        UIScreen *mainScreen = [UIScreen mainScreen];
+        UIScreen *mainScreen = SDCurrentScreen();
         maxEDR = mainScreen.potentialEDRHeadroom;
     }
 #elif SD_MAC
